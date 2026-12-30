@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {compile,preview}=require('../src/compiler.cjs');
+const {handle}=require('../src/mcp.cjs');
+const sample=fs.readFileSync(require('node:path').join(__dirname,'../examples/mini-agent.html'),'utf8');
+test('sample compiles to native LVGL with fonts and actions',()=>{const r=compile(sample);assert.match(r.code,/lv_button_create/);assert.match(r.code,/lv_obj_add_event_cb/);assert.deepEqual(r.fonts,[20,24]);assert.deepEqual(r.actions,['agent.start']);assert.match(preview(r.root),/border-radius:50%/);});
+test('rejects script, unsupported CSS and duplicate IDs',()=>{for(const x of ['<screen><script></script></screen>','<screen style="display:flex"></screen>','<screen><div id="a"></div><div id="a"></div></screen>'])assert.throws(()=>compile(x));});
+test('escaped text cannot inject preview HTML or generated C',()=>{const r=compile('<screen><label>&lt;script&gt; &quot; \\</label></screen>');assert.doesNotMatch(preview(r.root),/<script>/);assert.match(r.code,/\\\"/);});
+test('MCP returns generated C and errors',()=>{const call=(html)=>handle({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'lvgl_compile',arguments:{html}}});assert.equal(call(sample).result.isError,false);assert.equal(call('<script/>').result.isError,true);assert.equal(handle({jsonrpc:'2.0',id:2,method:'tools/list'}).result.tools.length,3);});
