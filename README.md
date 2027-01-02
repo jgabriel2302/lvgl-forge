@@ -16,10 +16,10 @@
 
 The ESP32-S3 environment supports managed firmware builds. The Uno and Pico profiles cover drivers and require external build tools. See the [walkthrough](docs/wiki/Device-Forge-1-0.md) for a complete example.
 
-## Install 1.0.0
+## Install 1.0.1
 
-- Install the [CLI](https://www.npmjs.com/package/device-forge) with `npm install --global device-forge@1.0.0` or `brew install jgabriel2302/tap/device-forge`.
-- In VS Code, run `code --install-extension jgabriel2302.device-forge` or download the VSIX from the [GitHub release](https://github.com/jgabriel2302/device-forge/releases/tag/v1.0.0).
+- Install the [CLI](https://www.npmjs.com/package/device-forge) with `npm install --global device-forge@1.0.1` or `brew install jgabriel2302/tap/device-forge`.
+- In VS Code, run `code --install-extension jgabriel2302.device-forge` or download the VSIX from the [GitHub release](https://github.com/jgabriel2302/device-forge/releases/tag/v1.0.1).
 - See the [wiki](https://github.com/jgabriel2302/device-forge/wiki) for setup and [compatibility](docs/compatibility.md) for existing projects.
 
 ## Create a project
@@ -57,9 +57,9 @@ Review firmware commands before using verify or upload. Both execute programs de
 
 See [release instructions](docs/releasing.md) for testing unpublished tarballs and preparing a release.
 
-## Managed ESP32-S3 builds (1.0.0)
+## Managed ESP32-S3 builds (1.0.1)
 
-On macOS or Linux (x64 or arm64), install Node.js 18.3+, curl, tar and unzip. Start with Device Forge 1.0.0 or a checkout of this version. No Arduino IDE, system Arduino CLI, sketchbook or PlatformIO installation is required.
+On macOS or Linux (x64 or arm64), install Node.js 18.3+, curl, tar and unzip. Start with Device Forge 1.0.1 or a checkout of this version. No Arduino IDE, system Arduino CLI, sketchbook or PlatformIO installation is required.
 
 ```sh
 device-forge init my-board --target esp32-s3 --template dashboard --yes
@@ -146,7 +146,7 @@ export default function App() {
 
 The counter needs no handwritten C. On a device, the board supplies display and input drivers and a storage callback for durable preferences. The framework accepts a checked subset of TypeScript, JSX and CSS. Existing Forge HTML projects remain supported.
 
-**v1.0.0** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
+**v1.0.1** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
 
 ## Service classes
 

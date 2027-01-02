@@ -2,7 +2,7 @@
   "name": "device-forge",
   "displayName": "Device Forge",
   "description": "TypeScript framework for embedded UIs. Build screens and services in TSX, preview in VS Code and compile to native LVGL code without a JavaScript runtime.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "jgabriel2302",
   "license": "MIT",
   "engines": {

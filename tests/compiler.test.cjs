@@ -1576,6 +1576,8 @@ test('application IR runs the encoder, timer, service and storage example in pre
   const read = (f) => fs.readFileSync(dir + '/' + f, 'utf8');
   const result = compile(read('index.tsx'), read, 'index.tsx');
   assert.match(result.code, /forge_bound/);
+  // Keep the encoder guard unambiguous under GCC -Werror=misleading-indentation.
+  assert.match(result.code, /if\(!s->delta\)\{return false;\}\s*forge_app\(/);
   assert.match(result.header, /forge_resolve/);
   let timer;
   const events = [],
