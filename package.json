@@ -3,7 +3,7 @@
   "displayName": "Device Forge",
   "description": "TypeScript framework for embedded UIs. Build screens and services in TSX, preview in VS Code and compile to native LVGL code without a JavaScript runtime.",
   "version": "0.68.0",
-  "publisher": "device-forge-dev",
+  "publisher": "jgabriel2302",
   "license": "MIT",
   "engines": {
     "vscode": "^1.90.0",
@@ -190,7 +190,7 @@
     "node_modules/typescript/package.json",
     "node_modules/typescript/LICENSE.txt",
     "node_modules/typescript/ThirdPartyNoticeText.txt",
-    "media/icon.png",
+    "media/marketplace.png",
     "media/activity.svg",
     "types.d.ts",
     "compiler.d.ts",
@@ -222,7 +222,7 @@
     "lvgl-forge": "src/cli.cjs",
     "device-forge-mcp": "src/mcp.cjs"
   },
-  "icon": "media/icon.png",
+  "icon": "media/marketplace.png",
   "homepage": "https://github.com/jgabriel2302/device-forge",
   "keywords": [
     "lvgl",
