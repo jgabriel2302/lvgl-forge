@@ -320,7 +320,7 @@ function emit({ app, channels, nodes, encoders, buttons }, out, q, routed, modul
         uint32_t key=delta>0?LV_KEY_RIGHT:LV_KEY_LEFT;
         lv_obj_send_event(${field},LV_EVENT_KEY,&key);`
             : e.handler !== undefined
-              ? `${requiresDelta(app.handlers[e.handler]) ? 'if(!s->delta)return false;' : ''}forge_app(s,${e.handler},delta);`
+              ? `${requiresDelta(app.handlers[e.handler]) ? 'if(!s->delta){return false;}' : ''}forge_app(s,${e.handler},delta);`
               : `if(!s->delta)return false;
         s->delta(s->delta_context,${expr(e.onRotate)},delta);`
         }
