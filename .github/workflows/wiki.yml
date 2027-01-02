@@ -1,0 +1,48 @@
+name: Publish wiki
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/wiki/**'
+      - '.github/scripts/wiki.cjs'
+      - '.github/workflows/wiki.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Re-runs and queued jobs must never restore an older revision.
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Render the reviewed pages
+        run: |
+          git clone --depth=1 "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+          node .github/scripts/wiki.cjs "$RUNNER_TEMP/wiki"
+      - name: Publish changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source_commit=$(git rev-parse HEAD)
+          cd "$RUNNER_TEMP/wiki"
+          git add -A -- '*.md'
+          if git diff --cached --quiet; then
+            echo "Wiki is current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "docs: sync wiki from $source_commit"
+          printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$GH_TOKEN"' > "$RUNNER_TEMP/wiki-askpass"
+          chmod 700 "$RUNNER_TEMP/wiki-askpass"
+          GIT_ASKPASS="$RUNNER_TEMP/wiki-askpass" GIT_TERMINAL_PROMPT=0 \
+            git push "https://x-access-token@github.com/${GITHUB_REPOSITORY}.wiki.git" HEAD:master

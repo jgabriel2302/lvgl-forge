@@ -15,3 +15,11 @@ Start with the [issue forms](https://github.com/jgabriel2302/device-forge/issues
 The owner reviews contributions. Resolve review threads and request another review when you push updates. Submit changes to the [wiki source](docs/wiki/Home.md) through the same process.
 
 Choose a type (bug, enhancement or documentation) and an area. Maintainers use **needs triage** for new reports, **needs reproduction** for missing evidence and **ready** for actionable work. Milestones group planned work without promising release dates.
+
+## Update the GitHub wiki
+
+Edit the Markdown files in [docs/wiki](docs/wiki/Home.md) and include navigation changes in [_Sidebar.md](docs/wiki/_Sidebar.md). Use flat filenames such as `Getting-started.md` and relative links such as `[Getting started](Getting-started.md)`. Run `node --test tests/wiki.test.cjs` before submitting a PR.
+
+After merge to main, [Publish wiki](https://github.com/jgabriel2302/device-forge/actions/workflows/wiki.yml) renders internal links, removes redundant titles and pushes only changed content. The protected branch is the source of truth. Direct edits to a managed page can be overwritten. Removing a source page removes its marked wiki copy. Unmanaged pages with other names are left alone.
+
+If publication fails, inspect the run log and re-run the workflow after fixing the cause. The job always reads the latest main revision.
