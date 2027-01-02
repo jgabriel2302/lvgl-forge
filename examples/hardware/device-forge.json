@@ -1,0 +1,40 @@
+{
+  "target": "esp32-s3",
+  "modular": true,
+  "hardware": {
+    "profile": "esp32-s3",
+    "resources": {
+      "led": {
+        "type": "output",
+        "pin": 5
+      },
+      "button": {
+        "type": "input",
+        "pin": 6
+      },
+      "sensor": {
+        "type": "adc",
+        "pin": 1
+      },
+      "motor": {
+        "type": "pwm",
+        "pin": 7
+      },
+      "bus": {
+        "type": "i2c",
+        "sda": 8,
+        "scl": 9,
+        "hz": 400000
+      },
+      "display": {
+        "type": "spi",
+        "sck": 12,
+        "mosi": 11,
+        "miso": 13,
+        "cs": 10,
+        "mode": 0,
+        "hz": 1000000
+      }
+    }
+  }
+}

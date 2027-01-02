@@ -19,5 +19,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm run test:native
       - run: node src/cli.cjs validate examples/level.tsx
       - run: npm run compile:example
+      - run: npm run pack:release
+      - run: npm run test:packages

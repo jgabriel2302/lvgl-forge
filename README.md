@@ -4,9 +4,109 @@
 
 [Get started](docs/wiki/Getting-started.md) · [Wiki](docs/wiki/Home.md) · [Service API](docs/services.md) · [Examples](examples) · [Contribute](CONTRIBUTING.md)
 
-## Try it in a minute
+## Device Forge 1.0
 
-From a checkout with Node.js 18 or later, run
+| Build step | Guide |
+| --- | --- |
+| Connect a typed task to GPIO, PWM, ADC, I²C or SPI | [Hardware SDK and board profiles](docs/hardware.md) |
+| Run a periodic worker with a stack budget | [FreeRTOS and cooperative scheduling](docs/scheduler.md) |
+| Install local TSX components with integrity checks | [Components](docs/components.md) |
+| Capture native LVGL frames from the CLI or VS Code | [Simulator](docs/simulator.md) |
+| Upgrade an existing project | [Compatibility](docs/compatibility.md) |
+
+The ESP32-S3 environment supports managed firmware builds. The Uno and Pico profiles cover drivers and require external build tools. See the [walkthrough](docs/wiki/Device-Forge-1-0.md) for a complete example.
+
+## Install 1.0.1
+
+- Install the [CLI](https://www.npmjs.com/package/device-forge) with `npm install --global device-forge@1.0.1` or `brew install jgabriel2302/tap/device-forge`.
+- In VS Code, run `code --install-extension jgabriel2302.device-forge` or download the VSIX from the [GitHub release](https://github.com/jgabriel2302/device-forge/releases/tag/v1.0.1).
+- See the [wiki](https://github.com/jgabriel2302/device-forge/wiki) for setup and [compatibility](docs/compatibility.md) for existing projects.
+
+## Create a project
+
+Use Node.js 18.3+ and a package manager.
+
+```sh
+npm create device-forge@latest my-device -- --template dashboard --target simulator --language tsx
+cd my-device
+npm install
+npm run dev
+```
+
+You can also use `pnpm create device-forge my-device`, `yarn create device-forge my-device` or `bun create device-forge my-device`. Use the same manager to install and run scripts. To use an existing installation, run `device-forge init my-device`.
+
+| Starter | Example |
+| --- | --- |
+| `blank` | Toggle a button on a 320 × 240 screen |
+| `dashboard` | Set a level with buttons and an arc |
+| `smartwatch` | Start and pause a timer on a 480 × 480 round screen |
+| `media-player` | Switch between sample tracks with local playback state |
+
+Choose TSX or JSX. Target profiles provide integration instructions for the local simulator, LVGL, ESP32-S3, RP2040 and STM32. Board pins, display drivers and flashing commands belong to your firmware project. Templates contain no device credentials or network clients.
+
+| Command in a new project | Result |
+| --- | --- |
+| `npm run dev` | Loopback preview with reload and last valid output on errors. Pass `-- --port 0` for a free port. |
+| `npm run check` | Validate the supported language and project configuration |
+| `npm run typecheck` | Check TSX against the starter declarations from `device-forge/types` |
+| `npm run build` | Emit C, headers and standalone HTML under `generated/` |
+| `npm run verify` | Generate code and run the project's firmware verification command |
+| `npm run upload -- --port PORT` | Verify, then upload on the explicitly selected serial port |
+
+Review firmware commands before using verify or upload. Both execute programs defined in the project manifest. Run `npx device-forge doctor .` for project details. Use `--json` in automation and `--dry-run` to check a build or upload without writing or executing firmware commands. The package also exports `compile`, `parse` and `preview` and installs the `device-forge-mcp` stdio server.
+
+See [release instructions](docs/releasing.md) for testing unpublished tarballs and preparing a release.
+
+## Managed ESP32-S3 builds (1.0.1)
+
+On macOS or Linux (x64 or arm64), install Node.js 18.3+, curl, tar and unzip. Start with Device Forge 1.0.1 or a checkout of this version. No Arduino IDE, system Arduino CLI, sketchbook or PlatformIO installation is required.
+
+```sh
+device-forge init my-board --target esp32-s3 --template dashboard --yes
+cd my-board
+device-forge install
+device-forge doctor
+device-forge build --offline
+```
+
+The starter builds a real firmware image with LVGL 9.1.0, 4 MB flash and disabled PSRAM. Edit Device.ino to initialize the physical display and input drivers. Until then the sketch runs without displaying the UI. The generated TSX or JSX is also available in the browser via `device-forge dev`. Use `compile` to generate only C and HTML. For managed devices, `build` and `verify` generate those files, run the optional preparation command, then compile a board image. Only run these commands on trusted projects.
+
+In VS Code, run **Device Forge: Install Device Environment** in a trusted workspace. Verify and Upload also install missing dependencies after confirmation. The extension requires Node on PATH for project scripts. Existing projects with `firmware.verify` and `firmware.upload` keep their command arrays. Choose either that interface or the managed `device` profile.
+
+Example manifest for an ESP32-S3 with 16 MB flash, octal PSRAM and an existing dual-app layout:
+
+```json
+{
+  "target": "esp32-s3",
+  "device": {
+    "platform": "espressif32",
+    "board": "esp32-s3-devkitc-1",
+    "framework": "arduino",
+    "core": "3.3.8",
+    "flash": "16MB",
+    "psram": "opi",
+    "partitions": "app3M_fat9M_16MB",
+    "application": "app0",
+    "output": "build",
+    "sketch": "build/Device",
+    "prepare": ["node", "prepare.cjs"],
+    "lvConfig": "lv_conf.h"
+  },
+  "dependencies": { "lvgl": "9.1.0" }
+}
+```
+
+Paths are relative to the UI directory. The preparation command stages the Arduino sketch, generated modules and board files before the compiler runs. Select flash from 4MB, 8MB and 16MB and PSRAM from disabled, qspi and opi. Supported partitions are default and app3M_fat9M_16MB. The bundled catalog pins Arduino CLI 1.6.1, the Espressif core, Xtensa toolchain, esptool, OpenOCD, GDB and Arduino discovery tools. It also supports GFX Library for Arduino 1.6.7, Adafruit BusIO 1.16.2, Adafruit CST8XX Library 1.1.1 and PCF8574 library 2.3.7. Declare each dependency explicitly, including transitives. Unknown versions fail validation.
+
+The manager checks SHA-256 against [the bundled catalog](src/esp32s3.lock.json) before unpacking official Arduino and Espressif downloads. Tools are shared under `~/.device-forge` or `DEVICE_FORGE_DATA`. Library directories are keyed by versions and LVGL configuration. Allow about 2.5 GiB plus build output for a full installation on Apple Silicon. Keep the cache for offline installation. Run `device-forge install --offline` to disallow missing downloads. Use `--dry-run --json` for planning. To recover a damaged installation move the affected directory reported by doctor aside and reinstall.
+
+- `device-forge monitor --port /dev/ttyACM0` opens a serial monitor at the configured telemetry baud rate (default 115200).
+- `device-forge debug` starts the local OpenOCD server for built-in USB JTAG. Use the GDB path from doctor and the ELF under the configured output's bin directory.
+- `device-forge upload --port /dev/ttyACM0` rebuilds and writes only the application. Substitute the actual device port. Upload is opt-in via `application: "app0"` and requires an already provisioned board with the matching 16 MB layout. The tool checks the local partition CSV and image size (offset 0x10000, capacity 0x300000). It does not read the live partition table or select an active OTA slot. There is no initial provisioning or flash erase command.
+
+## Try it from source
+
+From a checkout with Node.js 18.3 or later, run
 
 ```sh
 npm ci
@@ -46,7 +146,7 @@ export default function App() {
 
 The counter needs no handwritten C. On a device, the board supplies display and input drivers and a storage callback for durable preferences. The framework accepts a checked subset of TypeScript, JSX and CSS. Existing Forge HTML projects remain supported.
 
-**Experimental v0.67.0** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
+**v1.0.1** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
 
 ## Service classes
 
@@ -71,7 +171,7 @@ Select a device in **USB Ports**. The list refreshes while visible. The check ma
 
 Use **Device Forge: Verify UI** (check mark) to validate the current interface and preview with unsaved edits, without writing files. **Device Forge: Verify Firmware** runs a project-defined build on disk. **Device Forge: Upload to Device** (cloud arrow) prompts for a USB port, shows the commands for confirmation, builds, and flashes only after a successful build. Save the project first. See Output → Device Forge for logs.
 
-Add the following property to the project manifest, adapting both programs to the target board.
+For externally managed projects, add the following property to the project manifest and adapt both programs to the target board.
 
 ```json
 {
@@ -97,7 +197,7 @@ The LVGL target, generated C interface and MCP tool names remain compatible.
 
 ## Quick start (macOS, Windows, Linux)
 
-Install Node.js 18+ and VS Code. Run npm ci in the Forge checkout to install the TypeScript parser for CLI use.
+Install Node.js 18.3+ and VS Code. Run npm ci in the Forge checkout to install the TypeScript parser for CLI use.
 
 ```sh
 npm test
@@ -515,7 +615,7 @@ Run the existing LVGL tick and timer handling as before; create/update LVGL obje
 
 ## MCP integration
 
-The server runs over stdio and implements an experimental subset of the session-based MCP protocol (through 2025-11-25). Pass html and an optional modules object mapping filenames to source strings, for example {"html":"...","modules":{"components/Meter.forge.html":"..."}}. Results stay in memory. It never writes files or executes source. For VS Code, add a workspace `.vscode/mcp.json`:
+The server runs over stdio and implements an experimental subset of the session-based MCP protocol (through 2025-11-25). Pass html and an optional modules object mapping filenames to source strings, for example {"html":"...","modules":{"components/Meter.forge.html":"..."}}. For a modular TSX build pass `format`, `modular: true`, and optionally `hardware` with the same profile and resources as the project file. `lvgl_compile` returns extra generated sources under `modules`. Results stay in memory. It never writes files or executes source. For VS Code, add a workspace `.vscode/mcp.json`:
 
 ```json
 {

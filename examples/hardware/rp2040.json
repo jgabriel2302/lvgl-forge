@@ -1,0 +1,36 @@
+{
+  "profile": "rp2040",
+  "resources": {
+    "led": {
+      "type": "output",
+      "pin": 2
+    },
+    "button": {
+      "type": "input",
+      "pin": 3
+    },
+    "sensor": {
+      "type": "adc",
+      "pin": 26
+    },
+    "motor": {
+      "type": "pwm",
+      "pin": 6
+    },
+    "bus": {
+      "type": "i2c",
+      "sda": 4,
+      "scl": 5,
+      "hz": 400000
+    },
+    "display": {
+      "type": "spi",
+      "sck": 18,
+      "mosi": 19,
+      "miso": 16,
+      "cs": 17,
+      "mode": 0,
+      "hz": 1000000
+    }
+  }
+}

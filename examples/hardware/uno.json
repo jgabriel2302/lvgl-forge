@@ -1,0 +1,36 @@
+{
+  "profile": "uno",
+  "resources": {
+    "led": {
+      "type": "output",
+      "pin": 5
+    },
+    "button": {
+      "type": "input",
+      "pin": 6
+    },
+    "sensor": {
+      "type": "adc",
+      "pin": 14
+    },
+    "motor": {
+      "type": "pwm",
+      "pin": 9
+    },
+    "bus": {
+      "type": "i2c",
+      "sda": 18,
+      "scl": 19,
+      "hz": 400000
+    },
+    "display": {
+      "type": "spi",
+      "sck": 13,
+      "mosi": 11,
+      "miso": 12,
+      "cs": 10,
+      "mode": 0,
+      "hz": 1000000
+    }
+  }
+}

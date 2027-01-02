@@ -53,7 +53,7 @@ function parse(fn, mod, tasks, fail, policies, service, groups, owner) {
         (!port.initializer &&
           !port.questionToken &&
           !port.dotDotDotToken &&
-          ref.typeArguments?.length === 1)) &&
+          (ref.typeArguments?.length === 1 || ref.typeArguments?.length === 2))) &&
       tasks.length < 192 &&
       !tasks.some((t) => t.name === name),
     fn,
@@ -112,6 +112,15 @@ function parse(fn, mod, tasks, fail, policies, service, groups, owner) {
     fn,
     'Expected scalar task signature',
   );
+  const schedule = !device && ref.typeArguments[1];
+  const periodic = schedule
+    ? require('./scheduler.cjs').parse(
+        schedule,
+        tasks,
+        check,
+        !service && !args.length && result === 'void',
+      )
+    : undefined;
   const imports = new Map();
   for (const x of mod.statements)
     if (ts.isImportDeclaration(x) && !x.moduleSpecifier.text.startsWith('forge:'))
@@ -182,6 +191,7 @@ function parse(fn, mod, tasks, fail, policies, service, groups, owner) {
       '; }())'
     );
   }
+  const resources = [];
   function expr(x) {
     check(x && ++count <= 1500, x || fn, 'Missing or excessive task expression');
     if (ts.isParenthesizedExpression(x)) return expr(x.expression);
@@ -216,6 +226,40 @@ function parse(fn, mod, tasks, fail, policies, service, groups, owner) {
       let target,
         inputs = [...x.arguments];
       const callee = x.expression;
+      if (ts.isIdentifier(callee) && mod.forgeImports?.has(callee.text)) {
+        check(!local.has(callee.text), callee, 'Shadowed Forge import');
+        const key = callee.text;
+        const spec = require('./hardware.cjs').api[key];
+        if (spec) {
+          const pin = inputs.shift();
+          check(
+            pin && ts.isStringLiteral(pin) && /^[A-Za-z][A-Za-z0-9_]{0,40}$/.test(pin.text),
+            x,
+            'Expected literal hardware resource name',
+          );
+          check(inputs.length === spec.args.length, x, 'Invalid hardware arguments');
+          resources.push({ key, name: pin.text });
+          const args = inputs.map((a, i) => typed(expr(a), spec.args[i], a));
+          return val(
+            ordered(
+              args,
+              (a) =>
+                'forge_hw_' + key + '_' + pin.text + '(ctx' + a.map((v) => ', ' + v).join('') + ')',
+            ),
+            spec.result,
+          );
+        }
+        if (['clamp', 'min', 'max', 'abs'].includes(key)) {
+          check(
+            inputs.length === { clamp: 3, min: 2, max: 2, abs: 1 }[key],
+            x,
+            'Invalid math arguments',
+          );
+          return val(
+            ordered(inputs.map(num), (a) => 'forge_math_' + key + '(' + a.join(', ') + ')'),
+          );
+        }
+      }
       const self =
         device && ts.isPropertyAccessExpression(callee) && callee.expression.kind === K.ThisKeyword;
       const group = self
@@ -457,6 +501,8 @@ function parse(fn, mod, tasks, fail, policies, service, groups, owner) {
   check(result === 'void' || guaranteed(fn.body), fn, 'Task requires final return');
   tasks.push({
     name,
+    resources,
+    ...(periodic ? { periodic } : {}),
     file: mod.fileName,
     owner: owner?.name,
     contract,
@@ -489,10 +535,20 @@ function generate(tasks, policies) {
     '#ifndef DEVICE_FORGE_TASKS_H',
     '#define DEVICE_FORGE_TASKS_H',
     '#include <stdint.h>',
+    ...(tasks.some((t) => t.resources.length) ? ['#include "forge_hardware.h"'] : []),
+    ...(tasks.some((t) => t.code.includes('forge_math_'))
+      ? [
+          'static inline int32_t forge_math_min(int32_t x,int32_t y){return x<y?x:y;}',
+          'static inline int32_t forge_math_max(int32_t x,int32_t y){return x>y?x:y;}',
+          'static inline int32_t forge_math_abs(int32_t x){return x==INT32_MIN?INT32_MAX:x<0?-x:x;}',
+          'static inline int32_t forge_math_clamp(int32_t x,int32_t lo,int32_t hi){return forge_math_max(lo,forge_math_min(hi,x));}',
+        ]
+      : []),
     ...(rules.length ? ['#include "native_policy.h"'] : []),
     'static inline int32_t forge_tasks_bound(int64_t v) { return v>INT32_MAX?INT32_MAX:v<INT32_MIN?INT32_MIN:(int32_t)v; }',
     'static inline int32_t forge_tasks_div(int32_t x,int32_t y,bool rem) { return y?forge_tasks_bound(rem?(int64_t)x%y:(int64_t)x/y):0; }',
     ...tasks.map((t) => t.code),
+    ...require('./scheduler.cjs').generate(tasks),
     '#endif',
     '',
   ].join('\n');

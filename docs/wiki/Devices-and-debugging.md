@@ -2,7 +2,7 @@
 
 ## Test inputs before flashing
 
-Open [examples/inputs](https://github.com/jgabriel2302/device-forge/tree/main/examples/inputs) in VS Code. In the preview, open Developer Tools and select Peripherals. Turn the encoder and press the side key. Compare the events with the channel names in device-forge.json. Physical buttons are distinct from on-screen buttons.
+Open [examples/inputs](https://github.com/jgabriel2302/device-forge/tree/v1.0.0/examples/inputs) in VS Code. In the preview, open Developer Tools and select Peripherals. Turn the encoder and press the side key. Compare the events with the channel names in device-forge.json. Physical buttons are distinct from on-screen buttons.
 
 ## Connect a target
 

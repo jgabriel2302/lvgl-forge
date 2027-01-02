@@ -15,6 +15,11 @@ function readProject(file, openText = () => undefined) {
     if (!config || typeof config !== 'object' || Array.isArray(config))
       throw Error('Expected a project object');
     if (
+      config.target !== undefined &&
+      !['simulator', 'lvgl', 'esp32-s3', 'rp2040', 'uno', 'stm32'].includes(config.target)
+    )
+      throw Error('Expected simulator, lvgl, esp32-s3, rp2040, uno or stm32 target');
+    if (
       config.telemetry !== undefined &&
       (!config.telemetry ||
         typeof config.telemetry !== 'object' ||
@@ -80,6 +85,7 @@ function readProject(file, openText = () => undefined) {
         Object.keys(config.debug).length !== 1)
     )
       throw Error('Expected debug.configuration to name a VS Code launch configuration');
+    if (config.device !== undefined) require('./environment.cjs').validate(config);
     if (config.firmware !== undefined) require('./firmware.cjs').validate(config.firmware);
     require('./memory.cjs').validate(config.memory);
     if (!Object.hasOwn(config, 'peripherals')) config.peripherals = [];

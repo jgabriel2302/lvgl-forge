@@ -2,6 +2,278 @@
   "title": "Device Forge project",
   "type": "object",
   "properties": {
+    "target": { "enum": ["simulator", "esp32-s3", "rp2040", "uno", "stm32", "lvgl"], "description": "Integration profile. Firmware commands remain explicit." },
+    "hardware": {
+      "type": "object",
+      "required": [
+        "profile",
+        "resources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "enum": [
+            "esp32-s3",
+            "uno",
+            "rp2040"
+          ]
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,40}$": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "pin"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "input"
+                    },
+                    "pin": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "pin"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "output"
+                    },
+                    "pin": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "pin"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "pwm"
+                    },
+                    "pin": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "pin"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "adc"
+                    },
+                    "pin": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "sda",
+                    "scl",
+                    "hz"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "i2c"
+                    },
+                    "sda": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "scl": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "hz": {
+                      "type": "integer",
+                      "minimum": 100000,
+                      "maximum": 400000
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "sck",
+                    "mosi",
+                    "miso",
+                    "cs",
+                    "hz",
+                    "mode"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "spi"
+                    },
+                    "sck": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "mosi": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "miso": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "cs": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "hz": {
+                      "type": "integer",
+                      "minimum": 125000,
+                      "maximum": 8000000
+                    },
+                    "mode": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "const": "espressif32"
+        },
+        "board": {
+          "const": "esp32-s3-devkitc-1"
+        },
+        "framework": {
+          "const": "arduino"
+        },
+        "core": {
+          "const": "3.3.8"
+        },
+        "flash": {
+          "enum": [
+            "4MB",
+            "8MB",
+            "16MB"
+          ]
+        },
+        "psram": {
+          "enum": [
+            "disabled",
+            "opi",
+            "qspi"
+          ]
+        },
+        "partitions": {
+          "enum": [
+            "default",
+            "app3M_fat9M_16MB"
+          ]
+        },
+        "sketch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lvConfig": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prepare": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "application": {
+          "const": "app0"
+        }
+      },
+      "required": [
+        "platform",
+        "board",
+        "framework",
+        "core",
+        "flash",
+        "psram",
+        "partitions",
+        "sketch",
+        "output"
+      ]
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lvgl": {
+          "const": "9.1.0"
+        },
+        "Adafruit BusIO": {
+          "const": "1.16.2"
+        },
+        "Adafruit CST8XX Library": {
+          "const": "1.1.1"
+        },
+        "GFX Library for Arduino": {
+          "const": "1.6.7"
+        },
+        "PCF8574 library": {
+          "const": "2.3.7"
+        }
+      }
+    },
     "memory": {
       "type": "object",
       "additionalProperties": false,
