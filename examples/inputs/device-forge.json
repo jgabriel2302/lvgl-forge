@@ -1,0 +1,8 @@
+{
+  "autoPreview": true,
+  "peripherals": [
+    { "id": "knob", "type": "encoder", "label": "Level", "channel": "input.level", "step": 5, "min": 0, "max": 100, "shortcuts": true },
+    { "id": "side", "type": "button", "label": "Side key", "channel": "input.key", "pressed": 1, "released": 0 },
+    { "id": "sensor", "type": "number", "label": "Sensor", "channel": "input.sample", "min": -40, "max": 125 }
+  ]
+}

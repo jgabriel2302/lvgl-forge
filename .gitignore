@@ -3,3 +3,8 @@ node_modules/
 .DS_Store
 .env
 examples/generated/
+
+# Local tooling and compiler caches
+node-compile-cache/
+.agents/
+.codex/

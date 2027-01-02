@@ -1,0 +1,19 @@
+<style>
+  screen { background-color: #081522; }
+  .reading { top: 48px; width: 120px; text-align: center; font-size: 20px; }
+  button { top: 148px; width: 120px; height: 40px; font-size: 20px; background-color: #60F3D0; color: #06202A; }
+  .left { left: 20px; top: 16px; }
+  .right { left: 180px; top: 16px; }
+</style>
+<component name="Gauge" props="layout value accent">
+  <div class="{{layout}}" size="120">
+    <arc size="120" thickness="6" value="{{value}}" color="{{accent}}" />
+    <label class="reading">{{value}}</label>
+  </div>
+</component>
+<screen width="320" height="200">
+  <Gauge layout="left" value="95" accent="#60F3D0" />
+  <Gauge layout="right" value="25" accent="#FFAC68" />
+  <button style="left:20px" data-action="a.start">Start A</button>
+  <button style="left:180px" data-action="b.start">Start B</button>
+</screen>

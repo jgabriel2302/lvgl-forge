@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible defect.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Remove secrets and personal data from examples and logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Compiler, Services, VS Code, Preview, Hardware, CLI, MCP, Documentation, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: field-0
+    attributes:
+      label: Version, OS and target
+    validations:
+      required: true
+  - type: textarea
+    id: field-1
+    attributes:
+      label: Steps and minimal example
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: field-3
+    attributes:
+      label: Actual behavior and sanitized logs
+    validations:
+      required: true

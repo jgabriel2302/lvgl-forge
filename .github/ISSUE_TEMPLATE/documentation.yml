@@ -1,0 +1,32 @@
+name: Documentation change
+description: Improve an example or a guide.
+labels: ["documentation", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Remove secrets and personal data from examples and logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Compiler, Services, VS Code, Preview, Hardware, CLI, MCP, Documentation, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: field-0
+    attributes:
+      label: Page or section
+    validations:
+      required: true
+  - type: textarea
+    id: field-1
+    attributes:
+      label: What is missing or incorrect
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: Suggested correction
+    validations:
+      required: true

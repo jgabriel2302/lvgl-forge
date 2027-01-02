@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a reusable capability.
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Remove secrets and personal data from examples and logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Compiler, Services, VS Code, Preview, Hardware, CLI, MCP, Documentation, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: field-0
+    attributes:
+      label: Problem to solve
+    validations:
+      required: true
+  - type: textarea
+    id: field-1
+    attributes:
+      label: Proposed API or workflow
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true

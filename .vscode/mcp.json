@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "device-forge": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/src/mcp.cjs"]
+    }
+  }
+}
