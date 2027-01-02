@@ -13,6 +13,8 @@ const help = `Device Forge · device-forge <command> [project or entry] [output]
   init [directory]    Create a project (init --help for options)
   templates           List starter choices
   doctor [project]    Inspect installation and project settings
+  components          add <folder>, install, list, verify, remove <name>
+  simulate [project]  Render native LVGL [output.ppm] [--ticks N] [--click X,Y]
   validate [project]  Check source, peripherals and simulation
   install [project]   Install the pinned device tools and libraries [--offline]
   monitor [project]   Serial monitor --port <device>
@@ -64,12 +66,24 @@ async function main(args) {
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
       json: { type: 'boolean' },
+      ticks: { type: 'string' },
+      click: { type: 'string' },
       offline: { type: 'boolean' },
       port: { type: 'string' },
       'dry-run': { type: 'boolean' },
     },
   });
   const report = (data, text) => console.log(v.json || !text ? JSON.stringify(data) : text);
+  if (cmd === 'components' && !v.help && !v.version) {
+    if (v['dry-run']) throw Error('components does not support --dry-run');
+    if (Object.keys(v).some((k) => k !== 'json')) throw Error(help);
+    return report(
+      require('./components-manager.cjs').manage(
+        process.cwd(),
+        args.filter((a) => a !== '--json').slice(1),
+      ),
+    );
+  }
   if (v.version) return report({ version }, 'Device Forge ' + version);
   if (v.help || !cmd) return console.log(help);
   if (
@@ -83,11 +97,13 @@ async function main(args) {
       'dev',
       'verify',
       'upload',
+      'simulate',
       'validate',
       'preview',
     ].includes(cmd) ||
     rest.length ||
-    (output !== undefined && !['build', 'compile', 'preview'].includes(cmd)) ||
+    (cmd !== 'simulate' && (v.click !== undefined || v.ticks !== undefined)) ||
+    (output !== undefined && !['build', 'compile', 'preview', 'simulate'].includes(cmd)) ||
     (v.port !== undefined && !['monitor', 'upload', 'dev'].includes(cmd))
   )
     throw Error(help);
@@ -161,6 +177,35 @@ async function main(args) {
     return require('./dev-server.cjs').serve(input, load, port, report);
   }
   const { config, result, options } = load(input);
+  if (cmd === 'simulate') {
+    if (!/^\d+$/.test(v.ticks ?? '0') || (v.click !== undefined && !/^\d+,\d+$/.test(v.click)))
+      throw Error('Expected --ticks N and --click X,Y');
+    const [x, y] = (v.click ?? '').split(',').map(Number);
+    const { width, height } = result.root.style;
+    const settings = {
+      width,
+      height,
+      output: path.resolve(output ?? path.join(dir, 'generated/frame.ppm')),
+      ticks: Number(v.ticks ?? 0),
+      click: v.click ? { x, y } : undefined,
+    };
+    if (dry) {
+      require('./simulator.cjs').validate(settings);
+      return report({ ...settings, dryRun: true });
+    }
+    const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'forge-ui-'));
+    try {
+      for (const [name, content] of Object.entries({
+        'ui.h': result.header,
+        'ui.c': result.code,
+        ...result.modules,
+      }))
+        fs.writeFileSync(path.join(tmp, name), content);
+      return report(await require('./simulator.cjs').simulate(tmp, settings));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
   const info = { fonts: result.fonts, actions: result.actions };
   if (cmd === 'validate' || cmd === 'doctor') {
     if (config) board.resolve(result.root, options.peripherals, config.projectFile);

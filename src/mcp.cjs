@@ -16,6 +16,8 @@ const tools = names.map((name, i) => ({
   inputSchema: {
     type: 'object',
     properties: {
+      modular: { type: 'boolean' },
+      hardware: { type: 'object' },
       format: { type: 'string', enum: ['html', 'jsx', 'tsx'] },
       html: { type: 'string', maxLength: 200000 },
       modules: { type: 'object', additionalProperties: { type: 'string', maxLength: 800000 } },
@@ -49,7 +51,9 @@ function handle(req) {
       if (
         !a ||
         typeof a.html !== 'string' ||
-        Object.keys(a).some((k) => !['html', 'modules', 'format'].includes(k))
+        Object.keys(a).some(
+          (k) => !['html', 'modules', 'format', 'modular', 'hardware'].includes(k),
+        )
       )
         throw Error('Expected html and optional modules');
       const modules = a.modules === undefined ? {} : a.modules;
@@ -62,14 +66,23 @@ function handle(req) {
         throw Error('Expected a map of module names to source strings');
       const format = a.format ?? 'html';
       if (!['html', 'jsx', 'tsx'].includes(format)) throw Error('Invalid format');
+      if (a.modular !== undefined && typeof a.modular !== 'boolean')
+        throw Error('Expected boolean modular');
       const r = compile(
         a.html,
         (name) => (Object.hasOwn(modules, name) ? modules[name] : undefined),
         'index.' + format,
+        { modular: a.modular, hardware: a.hardware },
       );
       const data =
         params.name === 'lvgl_compile'
-          ? { header: r.header, code: r.code, fonts: r.fonts, actions: r.actions }
+          ? {
+              modules: r.modules,
+              header: r.header,
+              code: r.code,
+              fonts: r.fonts,
+              actions: r.actions,
+            }
           : params.name === 'lvgl_preview'
             ? { html: preview(r.root) }
             : { valid: true, fonts: r.fonts, actions: r.actions };

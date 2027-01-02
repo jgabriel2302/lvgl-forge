@@ -363,6 +363,9 @@ function activate(context) {
         report(() => fn(...args)),
       ),
     );
+  const nativeSnapshot = require('./native-snapshot.cjs').createNativeSnapshot(vscode, current, render);
+  keep(nativeSnapshot);
+  action('simulate', () => nativeSnapshot.show());
   action('selectPort', (port) => devices.select(port));
   action('refreshPorts', () => devices.scan(true));
   action('verifyProject', () => verifyProject(current()));

@@ -66,6 +66,7 @@ exports.run = async () => {
   for (const name of [
     'verify',
     'verifyFirmware',
+    'simulate',
     'upload',
     'verifyProject',
     'debugDevice',
@@ -85,6 +86,10 @@ exports.run = async () => {
   assert.match(read('ui.h'), /forge_create_screen/);
   assert.match(read('preview.html'), /#123456/);
 
+  if (process.env.LVGL_ROOT && process.env.LVGL_LIB) {
+    assert.equal(await vscode.commands.executeCommand('deviceForge.simulate'), true);
+    console.log('Native snapshot integration passed');
+  }
   for (const view of ['devices', 'interface', 'firmware', 'debug']) {
     assert.ok(commands.includes('deviceForge.' + view + '.focus'), 'missing view ' + view);
     await vscode.commands.executeCommand('deviceForge.' + view + '.focus');

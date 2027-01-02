@@ -9,6 +9,7 @@ const optional = [
   'forge_workers.h',
   'forge_packet.h',
   'forge_tasks.h',
+  'forge_hardware.h',
   'native.h',
   'native_policy.h',
 ];

@@ -29,6 +29,7 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm run test:native
       - run: npm run pack:release
       - run: npm run test:packages
       - run: npm run vsix -- --out "dist/device-forge-$(node -p 'require("./package.json").version').vsix"

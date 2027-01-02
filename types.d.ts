@@ -140,8 +140,24 @@ declare module 'forge:packet' {
 }
 
 
+declare module 'forge:hardware' {
+  export function gpioRead(resource: string): number;
+  export function gpioWrite(resource: string, value: boolean): boolean;
+  export function adcRead(resource: string): number;
+  export function pwmWrite(resource: string, duty: number): boolean;
+  export function i2cRead(resource: string, address: number, register: number): number;
+  export function i2cWrite(resource: string, address: number, register: number, value: number): boolean;
+  export function spiTransfer(resource: string, value: number): number;
+}
+declare module 'forge:math' {
+  export function min(a: number, b: number): number;
+  export function max(a: number, b: number): number;
+  export function abs(value: number): number;
+  export function clamp(value: number, lower: number, upper: number): number;
+}
+
 declare module 'forge:tasks' {
-  export type Task<T> = T;
+  export type Task<T, Schedule extends { everyMs: number; stackBytes: number; priority: number } | undefined = undefined> = T;
 }
 
 declare module 'forge:service' {

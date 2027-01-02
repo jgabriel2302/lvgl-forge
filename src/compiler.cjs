@@ -338,7 +338,7 @@ const cstr = (s) =>
     '',
   ) +
   '"';
-function compile(source, loadModule, filename, { modular = false, memory } = {}) {
+function compile(source, loadModule, filename, { modular = false, memory, hardware, target, device } = {}) {
   const root = parse(source, loadModule, filename),
     lines = [],
     fontsUsed = new Set(),
@@ -351,6 +351,7 @@ function compile(source, loadModule, filename, { modular = false, memory } = {})
   if (root.nativeBridge && !modular)
     throw Error('Native bindings and worker libraries require modular output');
   if (modular && !root.application) throw Error('Modular output requires application logic');
+  const sdk = require('./hardware.cjs').generate(hardware,root.nativeBridge?.tasks??[],target,device);
   const plan = require('./memory.cjs').plan(root, memory);
   const state = stateC(root, cstr, modular, plan);
   state?.init.forEach(emit);
@@ -535,6 +536,7 @@ function compile(source, loadModule, filename, { modular = false, memory } = {})
         state.modules,
         require('./native-bridge.cjs').generate(root.nativeBridge, root, cstr),
       );
+    if(sdk)state.modules['forge_hardware.h']=sdk;
     require('./library-output.cjs').mark(state.modules);
   }
   const header =

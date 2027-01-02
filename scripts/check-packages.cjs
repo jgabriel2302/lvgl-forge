@@ -40,6 +40,19 @@ try {
   const cli = (...args) => bin('device-forge', ...args);
   const { templates, targets, languages } = JSON.parse(cli('templates'));
   assert.equal(templates.length, 4);
+  const pkgRoot = path.join(dir, 'node_modules', 'device-forge');
+  for (const f of [
+    'src/simulator.c',
+    'src/scheduler.cjs',
+    'docs/components.md',
+    'src/project.schema.json',
+  ]) {
+    assert.ok(fs.statSync(path.join(pkgRoot, f)).size);
+  }
+  cli('compile', path.join(pkgRoot, 'examples/hardware'), path.join(dir, 'sdk'));
+  for (const h of ['forge_hardware.h', 'forge_tasks.h'])
+    assert.ok(fs.statSync(path.join(dir, 'sdk', h)).size);
+  console.log('OK hardware SDK');
   for (const language of languages)
     for (const [i, t] of templates.entries()) {
       const project = t + '-' + language;

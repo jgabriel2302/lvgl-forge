@@ -2,7 +2,7 @@
   "name": "device-forge",
   "displayName": "Device Forge",
   "description": "TypeScript framework for embedded UIs. Build screens and services in TSX, preview in VS Code and compile to native LVGL code without a JavaScript runtime.",
-  "version": "0.69.0",
+  "version": "1.0.0",
   "publisher": "jgabriel2302",
   "license": "MIT",
   "engines": {
@@ -34,6 +34,7 @@
       }
     ],
     "commands": [
+      { "command": "deviceForge.simulate", "title": "Device Forge: Render Native LVGL Snapshot" },
       {
         "command": "deviceForge.preview",
         "title": "Device Forge: Open Preview",
@@ -182,6 +183,7 @@
     "compile:example": "node src/cli.cjs compile examples/timer.html examples/generated",
     "mcp": "node src/mcp.cjs",
     "vsix": "npx --yes @vscode/vsce@3.9.2 package --githubBranch main",
+    "test:native": "sh scripts/test-native.sh",
     "test:packages": "node scripts/check-packages.cjs",
     "pack:release": "node scripts/pack-release.cjs"
   },
@@ -202,6 +204,17 @@
     "packages/create-device-forge/package.json",
     "packages/create-device-forge/templates/**",
     "docs/services.md",
+    "docs/compatibility.md",
+    "docs/hardware.md",
+    "docs/scheduler.md",
+    "docs/tasks.md",
+    "docs/policy-body.md",
+    "docs/simulator.md",
+    "docs/components.md",
+    "docs/wiki/*.md",
+    "examples/hardware/*.json",
+    "examples/hardware/*.ts",
+    "examples/hardware/*.tsx",
     "docs/releasing.md",
     "skills/device-forge/SKILL.md",
     "examples/level.tsx"

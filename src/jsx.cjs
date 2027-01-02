@@ -273,6 +273,7 @@ function readJSX(source, loadModule, fileName) {
         );
         if (mod.parseDiagnostics.length) fail(stmt, 'Invalid TypeScript in ' + key);
         const libraries = require('./stdlib.cjs').collect(mod, native, fail);
+        mod.forgeImports = libraries;
         const services = [],
           groups = new Map(),
           serviceClasses = new Set();

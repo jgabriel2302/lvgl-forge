@@ -4,6 +4,18 @@
 
 [Get started](docs/wiki/Getting-started.md) · [Wiki](docs/wiki/Home.md) · [Service API](docs/services.md) · [Examples](examples) · [Contribute](CONTRIBUTING.md)
 
+## Device Forge 1.0
+
+| Build step | Guide |
+| --- | --- |
+| Connect a typed task to GPIO, PWM, ADC, I²C or SPI | [Hardware SDK and board profiles](docs/hardware.md) |
+| Run a periodic worker with a stack budget | [FreeRTOS and cooperative scheduling](docs/scheduler.md) |
+| Install local TSX components with integrity checks | [Components](docs/components.md) |
+| Capture native LVGL frames from the CLI or VS Code | [Simulator](docs/simulator.md) |
+| Upgrade an existing project | [Compatibility](docs/compatibility.md) |
+
+The ESP32-S3 environment supports managed firmware builds. The Uno and Pico profiles cover drivers and require external build tools. See the [walkthrough](docs/wiki/Device-Forge-1.0.md) for a complete example.
+
 ## Create a project
 
 Use Node.js 18.3+ and a package manager.
@@ -39,9 +51,9 @@ Review firmware commands before using verify or upload. Both execute programs de
 
 See [release instructions](docs/releasing.md) for testing unpublished tarballs and preparing a release.
 
-## Managed ESP32-S3 builds (0.69.0)
+## Managed ESP32-S3 builds (1.0.0)
 
-On macOS or Linux (x64 or arm64), install Node.js 18.3+, curl, tar and unzip. Start with Device Forge 0.69.0 or a checkout of this version. No Arduino IDE, system Arduino CLI, sketchbook or PlatformIO installation is required.
+On macOS or Linux (x64 or arm64), install Node.js 18.3+, curl, tar and unzip. Start with Device Forge 1.0.0 or a checkout of this version. No Arduino IDE, system Arduino CLI, sketchbook or PlatformIO installation is required.
 
 ```sh
 device-forge init my-board --target esp32-s3 --template dashboard --yes
@@ -128,7 +140,7 @@ export default function App() {
 
 The counter needs no handwritten C. On a device, the board supplies display and input drivers and a storage callback for durable preferences. The framework accepts a checked subset of TypeScript, JSX and CSS. Existing Forge HTML projects remain supported.
 
-**Experimental v0.69.0** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
+**v1.0.0** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
 
 ## Service classes
 
@@ -597,7 +609,7 @@ Run the existing LVGL tick and timer handling as before; create/update LVGL obje
 
 ## MCP integration
 
-The server runs over stdio and implements an experimental subset of the session-based MCP protocol (through 2025-11-25). Pass html and an optional modules object mapping filenames to source strings, for example {"html":"...","modules":{"components/Meter.forge.html":"..."}}. Results stay in memory. It never writes files or executes source. For VS Code, add a workspace `.vscode/mcp.json`:
+The server runs over stdio and implements an experimental subset of the session-based MCP protocol (through 2025-11-25). Pass html and an optional modules object mapping filenames to source strings, for example {"html":"...","modules":{"components/Meter.forge.html":"..."}}. For a modular TSX build pass `format`, `modular: true`, and optionally `hardware` with the same profile and resources as the project file. `lvgl_compile` returns extra generated sources under `modules`. Results stay in memory. It never writes files or executes source. For VS Code, add a workspace `.vscode/mcp.json`:
 
 ```json
 {

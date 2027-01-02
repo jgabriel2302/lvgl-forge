@@ -11,6 +11,7 @@ const targets = {
   lvgl: 'Initialize an LVGL 9.1 display and input driver in your board project and build the generated C alongside LVGL.',
   'esp32-s3':
     'Run npm run setup to install the pinned standalone tools, then npm run build to compile the firmware. The starter assumes 4 MB flash, disabled PSRAM and no display driver. Set the hardware options and implement your display and input in Device.ino. Use npm run ui for code generation only.',
+  rp2040: 'Use the RP2040 hardware profile with a Pico board and your own LVGL display integration. Provide firmware commands in device-forge.json.',
   stm32:
     'Add the generated C to your STM32CubeIDE project and include its directory. Configure the LVGL tick and the display flush callback for your panel.',
 };

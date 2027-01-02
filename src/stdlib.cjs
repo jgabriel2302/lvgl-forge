@@ -2,6 +2,8 @@
 // Compile worker-only helpers into plain functions. No module loader in firmware.
 const ts = require('typescript');
 const api = {
+  'forge:hardware': Object.keys(require('./hardware.cjs').api),
+  'forge:math': ['clamp', 'min', 'max', 'abs'],
   'forge:tasks': ['Task'],
   'forge:service': [
     'useService',
