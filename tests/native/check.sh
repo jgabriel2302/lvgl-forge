@@ -58,3 +58,12 @@ node src/cli.cjs compile examples/level.tsx "$dir"
   -DLV_FONT_MONTSERRAT_24=1 -I"$LVGL_ROOT" -I"$dir" tests/native/level.c \
   "$dir/ui.c" "$LVGL_LIB" -lm -o "$dir/check"
 "$dir/check"
+
+# Compile every starter with its required fonts. The test library only links 20/24.
+for entry in packages/create-device-forge/templates/*.jsx; do
+  dir="$work/$(basename "$entry" .jsx)"
+  node src/cli.cjs compile "$entry" "$dir"
+  "${CC:-cc}" -std=c99 -Wall -Werror -DLV_CONF_SKIP -DLV_FONT_MONTSERRAT_20=1 \
+    -DLV_FONT_MONTSERRAT_24=1 -DLV_FONT_MONTSERRAT_32=1 -DLV_FONT_MONTSERRAT_48=1 \
+    -I"$LVGL_ROOT" -c "$dir/ui.c" -o "$dir/ui.o"
+done

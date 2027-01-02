@@ -2,6 +2,7 @@
   "title": "Device Forge project",
   "type": "object",
   "properties": {
+    "target": { "enum": ["simulator", "esp32-s3", "stm32", "lvgl"], "description": "Integration profile. Firmware commands remain explicit." },
     "memory": {
       "type": "object",
       "additionalProperties": false,

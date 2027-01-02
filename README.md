@@ -4,9 +4,44 @@
 
 [Get started](docs/wiki/Getting-started.md) · [Wiki](docs/wiki/Home.md) · [Service API](docs/services.md) · [Examples](examples) · [Contribute](CONTRIBUTING.md)
 
-## Try it in a minute
+## Create a project
 
-From a checkout with Node.js 18 or later, run
+After the first npm release, use Node.js 18.3+ and a package manager.
+
+```sh
+npm create device-forge@latest my-device -- --template dashboard --target simulator --language tsx
+cd my-device
+npm install
+npm run dev
+```
+
+You can also use `pnpm create device-forge my-device`, `yarn create device-forge my-device` or `bun create device-forge my-device`. Use the same manager to install and run scripts. To use an existing installation, run `device-forge init my-device`.
+
+| Starter | Example |
+| --- | --- |
+| `blank` | Toggle a button on a 320 × 240 screen |
+| `dashboard` | Set a level with buttons and an arc |
+| `smartwatch` | Start and pause a timer on a 480 × 480 round screen |
+| `media-player` | Switch between sample tracks with local playback state |
+
+Choose TSX or JSX. Target profiles provide integration instructions for the local simulator, LVGL, ESP32-S3 and STM32. Board pins, display drivers and flashing commands belong to your firmware project. Templates contain no device credentials or network clients.
+
+| Command in a new project | Result |
+| --- | --- |
+| `npm run dev` | Loopback preview with reload and last valid output on errors. Pass `-- --port 0` for a free port. |
+| `npm run check` | Validate the supported language and project configuration |
+| `npm run typecheck` | Check TSX against the starter declarations from `device-forge/types` |
+| `npm run build` | Emit C, headers and standalone HTML under `generated/` |
+| `npm run verify` | Generate code and run the project's firmware verification command |
+| `npm run upload -- --port PORT` | Verify, then upload on the explicitly selected serial port |
+
+Review firmware commands before using verify or upload. Both execute programs defined in the project manifest. Run `npx device-forge doctor .` for project details. Use `--json` in automation and `--dry-run` to check a build or upload without writing or executing firmware commands. The package also exports `compile`, `parse` and `preview` and installs the `device-forge-mcp` stdio server.
+
+See [release instructions](docs/releasing.md) for testing unpublished tarballs and preparing a release.
+
+## Try it from source
+
+From a checkout with Node.js 18.3 or later, run
 
 ```sh
 npm ci
@@ -46,7 +81,7 @@ export default function App() {
 
 The counter needs no handwritten C. On a device, the board supplies display and input drivers and a storage callback for durable preferences. The framework accepts a checked subset of TypeScript, JSX and CSS. Existing Forge HTML projects remain supported.
 
-**Experimental v0.67.0** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
+**Experimental v0.68.0** · [MIT license](LICENSE) · [Report an issue](https://github.com/jgabriel2302/device-forge/issues/new/choose)
 
 ## Service classes
 
@@ -97,7 +132,7 @@ The LVGL target, generated C interface and MCP tool names remain compatible.
 
 ## Quick start (macOS, Windows, Linux)
 
-Install Node.js 18+ and VS Code. Run npm ci in the Forge checkout to install the TypeScript parser for CLI use.
+Install Node.js 18.3+ and VS Code. Run npm ci in the Forge checkout to install the TypeScript parser for CLI use.
 
 ```sh
 npm test

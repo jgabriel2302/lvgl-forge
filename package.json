@@ -2,12 +2,12 @@
   "name": "device-forge",
   "displayName": "Device Forge",
   "description": "TypeScript framework for embedded UIs. Build screens and services in TSX, preview in VS Code and compile to native LVGL code without a JavaScript runtime.",
-  "version": "0.67.0",
+  "version": "0.68.0",
   "publisher": "device-forge-dev",
   "license": "MIT",
   "engines": {
     "vscode": "^1.90.0",
-    "node": ">=18"
+    "node": ">=18.3"
   },
   "categories": [
     "Programming Languages",
@@ -177,7 +177,9 @@
     "test": "node --test tests/*.test.cjs",
     "compile:example": "node src/cli.cjs compile examples/timer.html examples/generated",
     "mcp": "node src/mcp.cjs",
-    "vsix": "npx --yes @vscode/vsce@3.9.2 package --githubBranch main"
+    "vsix": "npx --yes @vscode/vsce@3.9.2 package --githubBranch main",
+    "test:packages": "node scripts/check-packages.cjs",
+    "pack:release": "node scripts/pack-release.cjs"
   },
   "files": [
     "src/**",
@@ -189,7 +191,16 @@
     "node_modules/typescript/LICENSE.txt",
     "node_modules/typescript/ThirdPartyNoticeText.txt",
     "media/icon.png",
-    "media/activity.svg"
+    "media/activity.svg",
+    "types.d.ts",
+    "compiler.d.ts",
+    "packages/create-device-forge/index.cjs",
+    "packages/create-device-forge/package.json",
+    "packages/create-device-forge/templates/**",
+    "docs/services.md",
+    "docs/releasing.md",
+    "skills/device-forge/SKILL.md",
+    "examples/level.tsx"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -208,7 +219,29 @@
   },
   "bin": {
     "device-forge": "src/cli.cjs",
-    "lvgl-forge": "src/cli.cjs"
+    "lvgl-forge": "src/cli.cjs",
+    "device-forge-mcp": "src/mcp.cjs"
   },
-  "icon": "media/icon.png"
+  "icon": "media/icon.png",
+  "homepage": "https://github.com/jgabriel2302/device-forge",
+  "keywords": [
+    "lvgl",
+    "embedded",
+    "typescript",
+    "tsx",
+    "microcontroller",
+    "esp32"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "types": "./compiler.d.ts",
+  "exports": {
+    ".": {
+      "types": "./compiler.d.ts",
+      "default": "./src/compiler.cjs"
+    },
+    "./types": "./types.d.ts",
+    "./package.json": "./package.json"
+  }
 }

@@ -1,0 +1,102 @@
+name: Release Device Forge
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency: release-${{ github.ref }}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Require a versioned release from main
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          test "$TAG" = "v$(node -p 'require("./package.json").version')"
+          git merge-base --is-ancestor HEAD origin/main
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run pack:release
+      - run: npm run test:packages
+      - run: npm run vsix -- --out "dist/device-forge-$(node -p 'require("./package.json").version').vsix"
+      - run: cd dist && sha256sum *.tgz *.vsix *.rb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: dist/
+          if-no-files-found: error
+  npm:
+    needs: package
+    if: github.event_name == 'release'
+    environment: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+      - name: Publish compiler first, then initializer
+        run: |
+          sha256sum --check SHA256SUMS
+          for file in device-forge-*.tgz create-device-forge-*.tgz; do
+            spec=$(tar -xOf "$file" package/package.json | node -p 'let p=JSON.parse(require("fs").readFileSync(0)); p.name+"/"+p.version')
+            status=$(curl -sS -o metadata.json -w '%{http_code}' "https://registry.npmjs.org/$spec")
+            case "$status" in
+              404) npm publish "$file" --access public --provenance ;;
+              200) test "sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)" = "$(jq -r '.dist.integrity' metadata.json)" ;;
+              *) echo "Unexpected registry response $status"; exit 1 ;;
+            esac
+          done
+  assets:
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+      - run: |
+          sha256sum --check SHA256SUMS
+          gh release upload "$TAG" *.tgz *.vsix *.rb SHA256SUMS --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+  marketplaces:
+    needs: npm
+    if: vars.PUBLISH_EXTENSIONS == 'true'
+    runs-on: ubuntu-latest
+    environment: extensions
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+      - run: sha256sum --check SHA256SUMS
+      - run: npx --yes @vscode/vsce@3.9.2 publish --packagePath *.vsix --skip-duplicate
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - run: npx --yes ovsx@0.10.4 publish *.vsix --skip-duplicate
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}

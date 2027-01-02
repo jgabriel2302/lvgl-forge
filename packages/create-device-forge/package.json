@@ -1,0 +1,24 @@
+{
+  "name": "create-device-forge",
+  "version": "0.68.0",
+  "description": "Create a Device Forge TSX or JSX project for LVGL",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.3"
+  },
+  "bin": {
+    "create-device-forge": "index.cjs"
+  },
+  "files": [
+    "index.cjs",
+    "templates"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jgabriel2302/device-forge.git",
+    "directory": "packages/create-device-forge"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

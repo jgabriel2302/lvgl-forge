@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 'use strict';
 // MCP stdio, legacy session protocol (2024-11-05 through 2025-11-25).
 // No file access or execution via tools: inputs and outputs are in-memory.

@@ -21,3 +21,5 @@ jobs:
       - run: npm test
       - run: node src/cli.cjs validate examples/level.tsx
       - run: npm run compile:example
+      - run: npm run pack:release
+      - run: npm run test:packages

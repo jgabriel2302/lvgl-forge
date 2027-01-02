@@ -14,6 +14,8 @@ function readProject(file, openText = () => undefined) {
     const config = JSON.parse(localModules(file, openText)(marker));
     if (!config || typeof config !== 'object' || Array.isArray(config))
       throw Error('Expected a project object');
+    if (config.target !== undefined && !['simulator', 'lvgl', 'esp32-s3', 'stm32'].includes(config.target))
+      throw Error('Expected simulator, lvgl, esp32-s3 or stm32 target');
     if (
       config.telemetry !== undefined &&
       (!config.telemetry ||
