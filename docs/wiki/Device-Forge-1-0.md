@@ -1,6 +1,6 @@
 # Device Forge 1.0
 
-This tutorial covers the features prepared for 1.0: local component packages, hardware profiles, periodic tasks and native LVGL snapshots. Run it from a repository checkout that contains these modules. If this is your first screen, begin with [Getting started](Getting-started.md).
+This tutorial covers Device Forge 1.0 features including local component packages, hardware profiles, periodic tasks and native LVGL snapshots. Run it from a repository checkout that contains these modules. If this is your first screen, begin with [Getting started](Getting-started.md).
 
 In the checkout, install the parser and link the CLI.
 
@@ -14,7 +14,7 @@ device-forge validate examples/hardware
 
 A project with `lvgl-forge.json` still works. Rename the file to `device-forge.json` when convenient. The contents can stay the same. If both files exist, only `device-forge.json` is read.
 
-See [Compatibility](https://github.com/jgabriel2302/device-forge/blob/main/docs/compatibility.md) for the compiler API and CLI output.
+See [Compatibility](https://github.com/jgabriel2302/device-forge/blob/v1.0.0/docs/compatibility.md) for the compiler API and CLI output.
 
 ## 2. Share a component
 
@@ -53,11 +53,11 @@ device-forge validate .
 
 Commit `packages/` and `device-forge.components.lock.json`. On a fresh checkout, run `device-forge components install` before compiling.
 
-Packages are local folders inside the project. There is no remote registry, and only one version of each package can be installed. The lock detects changed files but does not prove who wrote them. See [Local component packages](https://github.com/jgabriel2302/device-forge/blob/main/docs/components.md) for dependencies and upgrades.
+Packages are local folders inside the project. There is no remote registry, and only one version of each package can be installed. The lock detects changed files but does not prove who wrote them. See [Local component packages](https://github.com/jgabriel2302/device-forge/blob/v1.0.0/docs/components.md) for dependencies and upgrades.
 
 ## 3. Describe the board
 
-The [hardware example](https://github.com/jgabriel2302/device-forge/tree/main/examples/hardware) names its pins in `device-forge.json` and uses those names in `driver.ts`. This is an excerpt.
+The [hardware example](https://github.com/jgabriel2302/device-forge/tree/v1.0.0/examples/hardware) names its pins in `device-forge.json` and uses those names in `driver.ts`. This is an excerpt.
 
 ```ts
 const raw = adcRead('sensor');
@@ -79,7 +79,7 @@ Open `examples/generated/hardware/forge_hardware.h` to see the generated wrapper
 | `rp2040` | 26–28 | 4, 5 | 18, 19, 16, 17 |
 | `uno` | 14–19 | 18, 19 | 13, 11, 12, 10 |
 
-To try another profile, work in a copy of the example. Set `target` to the profile name and replace the `hardware` object with the contents of [rp2040.json](https://github.com/jgabriel2302/device-forge/blob/main/examples/hardware/rp2040.json) or [uno.json](https://github.com/jgabriel2302/device-forge/blob/main/examples/hardware/uno.json).
+To try another profile, work in a copy of the example. Set `target` to the profile name and replace the `hardware` object with the contents of [rp2040.json](https://github.com/jgabriel2302/device-forge/blob/v1.0.0/examples/hardware/rp2040.json) or [uno.json](https://github.com/jgabriel2302/device-forge/blob/v1.0.0/examples/hardware/uno.json).
 
 - Hardware calls work inside tasks, not in screen components. Resource names must be string literals.
 - The generated `ForgeHardware` class requires an Arduino core. Other firmware can pass its own driver object with the same methods.
@@ -116,11 +116,11 @@ The compiler adds `forge_schedule_sample` to `forge_tasks.h`. It does not start 
 - Workers must not touch LVGL objects. Send values through a bounded queue and read it on the LVGL thread.
 - ESP-IDF selects FreeRTOS automatically. Other FreeRTOS ports set `FORGE_USE_FREERTOS=1`. Without FreeRTOS, your code calls `forge_schedule_sample::poll(nowMs)`. The generated header also needs a C++ toolchain that provides `<atomic>`.
 
-See [Periodic tasks](https://github.com/jgabriel2302/device-forge/blob/main/docs/scheduler.md) for limits, cleanup and stack budgets.
+See [Periodic tasks](https://github.com/jgabriel2302/device-forge/blob/v1.0.0/docs/scheduler.md) for limits, cleanup and stack budgets.
 
 ## 5. Capture a native frame
 
-The HTML preview is approximate. `simulate` compiles the generated C with LVGL on your computer and saves the rendered frame. It needs a C compiler and a host build of LVGL 9.1.0. Set `LVGL_ROOT` and `LVGL_LIB` as described in [the simulator guide](https://github.com/jgabriel2302/device-forge/blob/main/docs/simulator.md).
+The HTML preview is approximate. `simulate` compiles the generated C with LVGL on your computer and saves the rendered frame. It needs a C compiler and a host build of LVGL 9.1.0. Set `LVGL_ROOT` and `LVGL_LIB` as described in [the simulator guide](https://github.com/jgabriel2302/device-forge/blob/v1.0.0/docs/simulator.md).
 
 From the Device Forge checkout, capture the screen before and after clicking **Start**.
 

@@ -14,7 +14,13 @@
 | Capture native LVGL frames from the CLI or VS Code | [Simulator](docs/simulator.md) |
 | Upgrade an existing project | [Compatibility](docs/compatibility.md) |
 
-The ESP32-S3 environment supports managed firmware builds. The Uno and Pico profiles cover drivers and require external build tools. See the [walkthrough](docs/wiki/Device-Forge-1.0.md) for a complete example.
+The ESP32-S3 environment supports managed firmware builds. The Uno and Pico profiles cover drivers and require external build tools. See the [walkthrough](docs/wiki/Device-Forge-1-0.md) for a complete example.
+
+## Install 1.0.0
+
+- Install the [CLI](https://www.npmjs.com/package/device-forge) with `npm install --global device-forge@1.0.0` or `brew install jgabriel2302/tap/device-forge`.
+- In VS Code, run `code --install-extension jgabriel2302.device-forge` or download the VSIX from the [GitHub release](https://github.com/jgabriel2302/device-forge/releases/tag/v1.0.0).
+- See the [wiki](https://github.com/jgabriel2302/device-forge/wiki) for setup and [compatibility](docs/compatibility.md) for existing projects.
 
 ## Create a project
 
@@ -36,7 +42,7 @@ You can also use `pnpm create device-forge my-device`, `yarn create device-forge
 | `smartwatch` | Start and pause a timer on a 480 × 480 round screen |
 | `media-player` | Switch between sample tracks with local playback state |
 
-Choose TSX or JSX. Target profiles provide integration instructions for the local simulator, LVGL, ESP32-S3 and STM32. Board pins, display drivers and flashing commands belong to your firmware project. Templates contain no device credentials or network clients.
+Choose TSX or JSX. Target profiles provide integration instructions for the local simulator, LVGL, ESP32-S3, RP2040 and STM32. Board pins, display drivers and flashing commands belong to your firmware project. Templates contain no device credentials or network clients.
 
 | Command in a new project | Result |
 | --- | --- |
