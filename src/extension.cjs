@@ -348,7 +348,8 @@ function activate(context) {
     };
   }
   function verifyProject(target) {
-    if (require('./board.cjs').readProject(target.file, openText)?.firmware)
+    const projectConfig = require('./board.cjs').readProject(target.file, openText);
+    if (projectConfig?.firmware || projectConfig?.device)
       return runDevice(false, target);
     const result = render(target.file);
     void window.showInformationMessage(
@@ -365,6 +366,37 @@ function activate(context) {
   action('selectPort', (port) => devices.select(port));
   action('refreshPorts', () => devices.scan(true));
   action('verifyProject', () => verifyProject(current()));
+  action('installEnvironment', async () => {
+    if (!workspace.isTrusted) throw Error('Installing device tools requires a trusted workspace.');
+    checkIdle();
+    const { file } = current();
+    const project = require('./board.cjs').readProject(file);
+    if (!project?.device) throw Error('Configure device in device-forge.json first.');
+    const manager = require('./environment.cjs');
+    const plan = manager.plan(project, path.dirname(file));
+    updateBusy(true);
+    try {
+      if (!manager.ready(plan)) {
+        const answer = await window.showInformationMessage(
+          'Install ' + plan.fqbn + ' under ' + plan.root + '?',
+          { modal: true },
+          'Install',
+        );
+        if (answer !== 'Install') return;
+        output.show(true);
+        await window.withProgress(
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: 'Device Forge · Install device environment',
+          },
+          () => manager.install(plan, { log: (chunk) => output.append(chunk) }),
+        );
+      }
+      void window.showInformationMessage('Device Forge · ESP32-S3 environment ready');
+    } finally {
+      updateBusy(false);
+    }
+  });
   action('showOutput', () => output.show());
   action('disconnect', () => usb.close());
   keep(
@@ -459,12 +491,21 @@ function activate(context) {
             doc.isDirty && doc.uri.scheme === 'file' && doc.uri.fsPath.startsWith(cwd + path.sep),
         );
       if (dirty()) throw Error('Save project changes before building firmware.');
-      const config = require('./board.cjs').readProject(file).firmware;
-      firmware.validate(config);
+      const projectConfig = require('./board.cjs').readProject(file);
+      const managed = projectConfig.device;
+      const config = managed
+        ? { verify: managed, upload: managed.application }
+        : projectConfig.firmware;
+      if (!managed) firmware.validate(config);
       render(file);
       let port;
       if (upload) {
-        if (!config.upload) throw Error('Set firmware.upload in the project manifest.');
+        if (!config.upload)
+          throw Error(
+            managed
+              ? 'Configure device.application for app-only updates.'
+              : 'Set firmware.upload in the project manifest.',
+          );
         const ports = telemetry.ports();
         if (!ports.length) throw Error('No serial ports detected.');
         port =
@@ -485,8 +526,7 @@ function activate(context) {
       if (answer !== label) return false;
       if (
         dirty() ||
-        JSON.stringify(require('./board.cjs').readProject(file)?.firmware) !==
-          JSON.stringify(config)
+        JSON.stringify(require('./board.cjs').readProject(file)) !== JSON.stringify(projectConfig)
       )
         throw Error('Project changed. Run the command again.');
       output.clear();
@@ -497,9 +537,24 @@ function activate(context) {
           const step = (title, args) => {
             progress.report({ message: title });
             output.appendLine(title + ' ' + JSON.stringify(args));
-            return firmware.execute(args, cwd, (chunk) => output.append(chunk));
+            return firmware.execute(args, cwd, (chunk) => output.append(chunk), false, !!managed);
           };
-          await firmware.run(config, port, {
+          const run = managed
+            ? (callbacks) =>
+                require('./environment.cjs').run(projectConfig, cwd, {
+                  ...callbacks,
+                  port,
+                  log: (chunk) => output.append(chunk),
+                  generate: () =>
+                    step('Compiling UI', [
+                      'node',
+                      path.join(__dirname, 'cli.cjs'),
+                      'compile',
+                      file,
+                    ]),
+                })
+            : (callbacks) => firmware.run(config, port, callbacks);
+          await run({
             build: (args) => step('Building firmware', args),
             flash: async (args) => {
               if (!telemetry.ports().includes(port))

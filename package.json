@@ -2,7 +2,7 @@
   "name": "device-forge",
   "displayName": "Device Forge",
   "description": "TypeScript framework for embedded UIs. Build screens and services in TSX, preview in VS Code and compile to native LVGL code without a JavaScript runtime.",
-  "version": "0.68.0",
+  "version": "0.69.0",
   "publisher": "jgabriel2302",
   "license": "MIT",
   "engines": {
@@ -48,6 +48,10 @@
         "command": "deviceForge.verify",
         "title": "Device Forge: Verify UI",
         "icon": "$(check)"
+      },
+      {
+        "command": "deviceForge.installEnvironment",
+        "title": "Device Forge: Install Device Environment"
       },
       {
         "command": "deviceForge.verifyFirmware",

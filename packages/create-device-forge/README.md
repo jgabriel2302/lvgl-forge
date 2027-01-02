@@ -13,4 +13,4 @@ Alternatively run `yarn create device-forge`, `pnpm create device-forge` or `bun
 
 Choose **blank**, **dashboard**, **smartwatch** or **media-player**. Targets are **simulator**, **lvgl**, **esp32-s3** and **stm32**. Choose **tsx** or **jsx**. Use `--yes` for defaults (simulator, blank, tsx), `--dry-run` to inspect the plan, and `--json` for automation. Existing nonempty directories are protected.
 
-Install dependencies in the new directory. Run `npm run check` to validate, then `npm run build` for C and a standalone preview. Hardware projects require your own display driver and firmware commands. See [Device Forge](https://github.com/jgabriel2302/device-forge).
+Install dependencies in the new directory. Run `npm run check` to validate, then `npm run build` for C and a standalone preview. ESP32-S3 starters install a pinned toolchain on macOS and Linux and build the firmware with npm run build. Configure the board and implement the display driver in Device.ino. Upload is initially disabled. Other hardware profiles require project firmware commands. See [Device Forge](https://github.com/jgabriel2302/device-forge).

@@ -6,6 +6,7 @@ const { parseArgs } = require('node:util');
 const { localModules, findEntry } = require('./local-modules.cjs');
 const { compile, preview } = require('./compiler.cjs');
 const board = require('./board.cjs');
+const environment = require('./environment.cjs');
 const firmware = require('./firmware.cjs');
 const { version } = require('../package.json');
 const help = `Device Forge · device-forge <command> [project or entry] [output]
@@ -13,13 +14,16 @@ const help = `Device Forge · device-forge <command> [project or entry] [output]
   templates           List starter choices
   doctor [project]    Inspect installation and project settings
   validate [project]  Check source, peripherals and simulation
+  install [project]   Install the pinned device tools and libraries [--offline]
+  monitor [project]   Serial monitor --port <device>
+  debug [project]     Start the local ESP32-S3 USB JTAG server
   dev [project]       Live local preview [--port 4173]
   build, compile      Generate LVGL C and preview in generated/ or [output]
   preview             Write a preview to the specified output file
-  verify [project]    Build UI and run firmware.verify
+  verify [project]    Build UI and managed device or run firmware.verify
   upload [project]    Verify and flash using --port <device>
 Options: --json, --dry-run (writes and firmware commands), --help, --version
-Use only trusted projects with verify and upload. Both execute project commands.`;
+Use trusted projects only. Managed build, verify and upload can execute project commands.`;
 function load(input, watch = () => {}) {
   const dir = path.dirname(input);
   for (const name of ['device-forge.json', 'lvgl-forge.json']) watch(path.join(dir, name));
@@ -60,6 +64,7 @@ async function main(args) {
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
       json: { type: 'boolean' },
+      offline: { type: 'boolean' },
       port: { type: 'string' },
       'dry-run': { type: 'boolean' },
     },
@@ -68,12 +73,22 @@ async function main(args) {
   if (v.version) return report({ version }, 'Device Forge ' + version);
   if (v.help || !cmd) return console.log(help);
   if (
-    !['doctor', 'build', 'compile', 'dev', 'verify', 'upload', 'validate', 'preview'].includes(
-      cmd,
-    ) ||
+    ![
+      'install',
+      'monitor',
+      'debug',
+      'doctor',
+      'build',
+      'compile',
+      'dev',
+      'verify',
+      'upload',
+      'validate',
+      'preview',
+    ].includes(cmd) ||
     rest.length ||
     (output !== undefined && !['build', 'compile', 'preview'].includes(cmd)) ||
-    (v.port !== undefined && !['upload', 'dev'].includes(cmd))
+    (v.port !== undefined && !['monitor', 'upload', 'dev'].includes(cmd))
   )
     throw Error(help);
   const dry = !!v['dry-run'];
@@ -96,6 +111,49 @@ async function main(args) {
     throw err;
   }
   const dir = path.dirname(input);
+  const log = (chunk) => process.stderr.write(chunk);
+  if (['install', 'monitor', 'debug'].includes(cmd)) {
+    const project = board.readProject(input);
+    if (!project?.device) throw Error('Configure device in device-forge.json first.');
+    const p = environment.plan(project, dir);
+    if (cmd === 'monitor' && !v.port) throw Error('Monitor requires --port <device>');
+    if (!dry) {
+      if (cmd === 'monitor') environment.serial(v.port);
+      await environment.install(p, { offline: v.offline, log });
+      if (cmd === 'monitor')
+        return firmware.execute(
+          [
+            p.cli,
+            '--config-file',
+            p.config,
+            'monitor',
+            '--port',
+            v.port,
+            '--config',
+            'baudrate=' + (project.telemetry?.baudRate || 115200),
+          ],
+          dir,
+          log,
+          true,
+          true,
+        );
+      if (cmd === 'debug')
+        return firmware.execute(
+          [
+            p.openocd,
+            '-c',
+            'bindto 127.0.0.1; tcl port disabled; telnet port disabled',
+            '-f',
+            'board/esp32s3-builtin.cfg',
+          ],
+          dir,
+          log,
+          true,
+          true,
+        );
+    }
+    return report({ ...environment.describe(p), dryRun: dry });
+  }
   if (cmd === 'dev') {
     const port = Number(v.port ?? 4173);
     if (!Number.isInteger(port) || port < 0 || port > 65535 || v.port === '')
@@ -118,12 +176,20 @@ async function main(args) {
       node: process.version,
       entry: input,
       target: config?.target ?? 'lvgl',
+      environment: config?.device ? environment.describe(environment.plan(config, dir)) : undefined,
       firmware: Object.keys(config?.firmware ?? {}),
       ...info,
     });
   }
-  const device = cmd === 'upload' || cmd === 'verify';
-  if (device) {
+  const managed = config?.device && ['build', 'verify', 'upload'].includes(cmd);
+  const device = managed || cmd === 'upload' || cmd === 'verify';
+  if (managed) {
+    if (output)
+      throw Error('Managed build uses device.output. Use compile for a custom UI directory.');
+    if (cmd === 'upload' && (!v.port || !config.device.application))
+      throw Error('Upload requires --port <device> and device.application');
+    info.environment = environment.describe(environment.plan(config, dir));
+  } else if (device) {
     firmware.validate(config?.firmware);
     if (cmd === 'upload' && (!v.port || /^[-\s]|[\0\r\n]/.test(v.port) || !config.firmware.upload))
       throw Error('Upload requires --port <device> and firmware.upload.');
@@ -147,7 +213,17 @@ async function main(args) {
     for (const [name, content] of entries) fs.writeFileSync(path.join(out, name), content);
     require('./library-output.cjs').prune(out, result.modules);
   }
-  if (device) {
+  if (managed) {
+    const step = (args) => firmware.execute(args, dir, log, false, true);
+    if (!dry)
+      info.environment = await environment.run(config, dir, {
+        build: step,
+        flash: step,
+        log,
+        port: v.port,
+        offline: v.offline,
+      });
+  } else if (device) {
     const run = (argv) =>
       dry ? undefined : firmware.execute(argv, dir, (s) => process.stderr.write(s));
     await firmware.run(config.firmware, v.port, { build: run, flash: run });

@@ -1,6 +1,6 @@
 {
   "name": "create-device-forge",
-  "version": "0.68.0",
+  "version": "0.69.0",
   "description": "Create a Device Forge TSX or JSX project for LVGL",
   "license": "MIT",
   "engines": {

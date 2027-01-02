@@ -3,6 +3,100 @@
   "type": "object",
   "properties": {
     "target": { "enum": ["simulator", "esp32-s3", "stm32", "lvgl"], "description": "Integration profile. Firmware commands remain explicit." },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "const": "espressif32"
+        },
+        "board": {
+          "const": "esp32-s3-devkitc-1"
+        },
+        "framework": {
+          "const": "arduino"
+        },
+        "core": {
+          "const": "3.3.8"
+        },
+        "flash": {
+          "enum": [
+            "4MB",
+            "8MB",
+            "16MB"
+          ]
+        },
+        "psram": {
+          "enum": [
+            "disabled",
+            "opi",
+            "qspi"
+          ]
+        },
+        "partitions": {
+          "enum": [
+            "default",
+            "app3M_fat9M_16MB"
+          ]
+        },
+        "sketch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lvConfig": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prepare": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "application": {
+          "const": "app0"
+        }
+      },
+      "required": [
+        "platform",
+        "board",
+        "framework",
+        "core",
+        "flash",
+        "psram",
+        "partitions",
+        "sketch",
+        "output"
+      ]
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lvgl": {
+          "const": "9.1.0"
+        },
+        "Adafruit BusIO": {
+          "const": "1.16.2"
+        },
+        "Adafruit CST8XX Library": {
+          "const": "1.1.1"
+        },
+        "GFX Library for Arduino": {
+          "const": "1.6.7"
+        },
+        "PCF8574 library": {
+          "const": "2.3.7"
+        }
+      }
+    },
     "memory": {
       "type": "object",
       "additionalProperties": false,

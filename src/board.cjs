@@ -82,6 +82,7 @@ function readProject(file, openText = () => undefined) {
         Object.keys(config.debug).length !== 1)
     )
       throw Error('Expected debug.configuration to name a VS Code launch configuration');
+    if (config.device !== undefined) require('./environment.cjs').validate(config);
     if (config.firmware !== undefined) require('./firmware.cjs').validate(config.firmware);
     require('./memory.cjs').validate(config.memory);
     if (!Object.hasOwn(config, 'peripherals')) config.peripherals = [];

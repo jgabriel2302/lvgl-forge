@@ -28,12 +28,19 @@ function validate(config) {
       );
   }
 }
-function execute(args, cwd, write) {
+// Arduino CLI environment variables take precedence over its explicit config file.
+function isolatedEnv() {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('ARDUINO_')),
+  );
+}
+function execute(args, cwd, write, interactive = false, managed = false) {
   return new Promise((resolve, reject) => {
     const child = spawn(args[0], args.slice(1), {
       cwd,
       shell: false,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      env: managed ? isolatedEnv() : process.env,
+      stdio: [interactive ? 'inherit' : 'ignore', 'pipe', 'pipe'],
     });
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', write);
     child.once('error', reject);
@@ -49,4 +56,4 @@ async function run(config, port, { build, flash }) {
   await build(config.verify);
   if (port !== undefined) await flash(config.upload.map((a) => (a === '{port}' ? port : a)));
 }
-module.exports = { validate, execute, run };
+module.exports = { isolatedEnv, validate, execute, run };

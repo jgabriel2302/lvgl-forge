@@ -61,7 +61,11 @@ try {
       );
       if (language === 'tsx') bin('tsc', '--noEmit', '-p', project);
       cli('validate', project);
-      cli('build', project);
+      if (targets[i] === 'esp32-s3') {
+        cli('install', project, '--dry-run', '--json');
+        cli('verify', project, '--dry-run');
+        cli('compile', project);
+      } else cli('build', project);
       for (const file of ['ui.h', 'ui.c', 'preview.html'])
         assert.ok(fs.statSync(path.join(dir, project, 'generated', file)).size);
       console.log('OK', project);

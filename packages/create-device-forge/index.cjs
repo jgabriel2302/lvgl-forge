@@ -10,7 +10,7 @@ const targets = {
   simulator: 'Run the browser preview locally. No device or USB port is required.',
   lvgl: 'Initialize an LVGL 9.1 display and input driver in your board project and build the generated C alongside LVGL.',
   'esp32-s3':
-    'Add the generated C to an ESP-IDF component or Arduino sketch with your ESP32-S3 display and input drivers. Configure your exact board and partition scheme before flashing.',
+    'Run npm run setup to install the pinned standalone tools, then npm run build to compile the firmware. The starter assumes 4 MB flash, disabled PSRAM and no display driver. Set the hardware options and implement your display and input in Device.ino. Use npm run ui for code generation only.',
   stm32:
     'Add the generated C to your STM32CubeIDE project and include its directory. Configure the LVGL tick and the display flush callback for your panel.',
 };
@@ -113,9 +113,56 @@ async function create(args) {
   }
   const entry = 'index.' + language;
   files[entry] = fs.readFileSync(path.join(__dirname, 'templates', template + '.jsx'), 'utf8');
+  const project = { autoPreview: true, target, peripherals: [] };
+  if (target === 'esp32-s3') {
+    project.device = {
+      platform: 'espressif32',
+      board: 'esp32-s3-devkitc-1',
+      framework: 'arduino',
+      core: '3.3.8',
+      flash: '4MB',
+      psram: 'disabled',
+      partitions: 'default',
+      output: 'build',
+      sketch: 'build/Device',
+      lvConfig: 'lv_conf.h',
+      prepare: ['node', 'prepare.cjs'],
+    };
+    project.dependencies = { lvgl: '9.1.0' };
+    scripts.setup = 'device-forge install';
+    scripts.monitor = 'device-forge monitor';
+    scripts.debug = 'device-forge debug';
+    scripts.ui = 'device-forge compile';
+    files['lv_conf.h'] =
+      '#ifndef LV_CONF_H\n#define LV_CONF_H\n#define LV_COLOR_DEPTH 16\n' +
+      [20, 24, 32, 48].map((n) => '#define LV_FONT_MONTSERRAT_' + n + ' 1').join('\n') +
+      '\n#endif\n';
+    files['Device.ino'] = `#include <Arduino.h>
+#include "ui.h"
+
+void setup() {
+  lv_init();
+  lv_tick_set_cb([]() -> uint32_t { return millis(); });
+  // Initialize the board display and input drivers here before loading the screen.
+  if (lv_display_get_default()) lv_screen_load(forge_create_screen());
+}
+
+void loop() {
+  if (lv_display_get_default()) lv_timer_handler();
+  delay(5);
+}
+`;
+    files['prepare.cjs'] = `const fs = require('node:fs');
+fs.mkdirSync('build/Device', { recursive: true });
+fs.copyFileSync('Device.ino', 'build/Device/Device.ino');
+for (const name of fs.readdirSync('generated')) {
+  if (/\\.(c|h)$/.test(name)) fs.copyFileSync('generated/' + name, 'build/Device/' + name);
+}
+`;
+  }
   files['package.json'] = json({ name, private: true, version: '0.1.0', scripts, devDependencies });
-  files['device-forge.json'] = json({ autoPreview: true, target, peripherals: [] });
-  files['.gitignore'] = 'node_modules/\ngenerated/\n.env\n';
+  files['device-forge.json'] = json(project);
+  files['.gitignore'] = 'build/\nnode_modules/\ngenerated/\n.env\n';
   files['README.md'] =
     '# ' +
     name +
@@ -125,7 +172,11 @@ async function create(args) {
     target +
     ')\n\n' +
     targets[target] +
-    '\n\nTarget selection describes the integration. It does not choose pins or a board toolchain. Configure firmware.verify and firmware.upload argument arrays in device-forge.json before using npm run verify or npm run upload -- --port PORT. Use a single {port} argument for upload. Inspect commands before running them.\n\n[Device Forge documentation](https://github.com/jgabriel2302/device-forge)\n';
+    (target === 'esp32-s3'
+      ? '\n\nUploads are disabled by default. Only enable app0 on devices provisioned for the 16 MB app3M_fat9M_16MB partition layout.'
+      : '\n\nConfigure firmware.verify and firmware.upload argument arrays in device-forge.json before verification and upload. Use a single {port} argument for upload.') +
+    '\n\n' +
+    '[Device Forge documentation](https://github.com/jgabriel2302/device-forge)\n';
   if (!v['dry-run']) {
     fs.mkdirSync(dir, { recursive: true });
     for (const [file, data] of Object.entries(files))
